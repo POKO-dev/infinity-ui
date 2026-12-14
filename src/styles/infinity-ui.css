@@ -31,22 +31,36 @@
   --inf-radius-control: calc(14px * var(--radius-scale, 1));
   --inf-radius-sheet: calc(28px * var(--radius-scale, 1));
 
-  --inf-surface-1: var(--surface-1, #1e1435);
-  --inf-bg: var(--background, #120c22);
-  --inf-fg: var(--foreground, #f5f3ff);
+  --inf-surface-1: var(--surface-1, #181a20);
+  --inf-bg: var(--background, #0e0f12);
+  --inf-fg: var(--foreground, #f4f4f6);
 
   --inf-border: color-mix(in oklab, var(--inf-fg) 9%, transparent);
   --inf-border-strong: color-mix(in oklab, var(--inf-fg) 14%, transparent);
-  --inf-fill-card: color-mix(in oklab, var(--inf-surface-1) calc(62% + var(--inf-clarity, 1) * 14%), transparent);
-  --inf-fill-bar: color-mix(in oklab, var(--inf-surface-1) calc(54% + var(--inf-clarity, 1) * 12%), transparent);
+  --inf-fill-card: color-mix(in oklab, var(--inf-surface-1) calc(66% + var(--inf-clarity, 1) * 14%), transparent);
+  --inf-fill-bar: color-mix(in oklab, var(--inf-surface-1) calc(60% + var(--inf-clarity, 1) * 14%), transparent);
   --inf-fill-sheet: color-mix(in oklab, var(--inf-bg) 84%, var(--inf-surface-1) 16%);
 
   --inf-shadow-card:
-    0 12px 30px -18px rgb(0 0 0 / 0.52),
+    0 12px 30px -18px rgb(0 0 0 / 0.45),
     inset 0 1px 0 color-mix(in oklab, var(--inf-fg) 6%, transparent);
   --inf-shadow-float:
-    0 16px 38px -14px rgb(0 0 0 / 0.62),
+    0 16px 38px -14px rgb(0 0 0 / 0.52),
     inset 0 1px 0 color-mix(in oklab, var(--inf-fg) 10%, transparent);
+}
+
+html[data-theme="light"] {
+  --inf-border: rgb(17 19 24 / 0.08);
+  --inf-border-strong: rgb(17 19 24 / 0.14);
+  --inf-fill-card: color-mix(in oklab, var(--inf-surface-1, #ffffff) calc(72% + var(--inf-clarity, 1) * 14%), transparent);
+  --inf-fill-bar: color-mix(in oklab, var(--inf-surface-1, #ffffff) calc(68% + var(--inf-clarity, 1) * 14%), transparent);
+  --inf-fill-sheet: color-mix(in oklab, var(--inf-surface-1, #ffffff) 92%, var(--inf-bg, #f4f5f7) 8%);
+  --inf-shadow-card:
+    0 10px 26px -16px rgb(0 0 0 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --inf-shadow-float:
+    0 14px 32px -14px rgb(0 0 0 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.8);
 }
 
 html[data-ui-hz="90"] {
@@ -106,7 +120,7 @@ html[data-ui-hz="120"] {
 }
 
 .inf-focus:focus-visible {
-  outline: 2px solid var(--primary, #8b6cff);
+  outline: 2px solid var(--primary, #3b82f6);
   outline-offset: 2px;
 }
 
@@ -199,8 +213,8 @@ html[data-ui-hz="120"] {
 
 .inf-seg-lens {
   border-radius: 9999px !important;
-  background: var(--primary, #8b6cff);
-  box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--primary, #8b6cff) 55%, transparent);
+  background: var(--primary, #3b82f6);
+  box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--primary, #3b82f6) 55%, transparent);
   backdrop-filter: none;
 }
 
@@ -219,12 +233,33 @@ html[data-ui-hz="120"] {
 .inf-sheet-motion {
   --inf-sheet-offset: 0px;
   transform: translate3d(0, var(--inf-sheet-offset, 0px), 0);
-  transition: transform var(--inf-dur-slow) var(--inf-ease-physical);
+}
+
+.inf-sheet-motion[data-state="open"]:not([data-sheet-arrived]) {
+  animation: inf-sheet-arrive var(--inf-dur-travel) var(--inf-ease-physical) both;
 }
 
 .inf-sheet-motion[data-sheet-gesture="dragging"],
 .inf-sheet-motion[data-sheet-gesture="settling"] {
-  transition: none;
+  animation: none !important;
+  transition: none !important;
+  will-change: transform;
+  user-select: none;
+}
+
+.inf-sheet-motion[data-state="closed"] {
+  animation: inf-sheet-depart var(--inf-dur-base) var(--inf-ease-exit) both !important;
+  pointer-events: none;
+}
+
+@keyframes inf-sheet-arrive {
+  from { transform: translate3d(0, 100%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes inf-sheet-depart {
+  from { transform: translate3d(0, var(--inf-sheet-offset, 0px), 0); }
+  to { transform: translate3d(0, max(100%, var(--inf-sheet-offset, 0px)), 0); }
 }
 
 .inf-sheet-overlay {
@@ -233,7 +268,26 @@ html[data-ui-hz="120"] {
 }
 
 .inf-sheet-overlay[data-sheet-tracking] {
-  transition: none;
+  animation: none !important;
+  opacity: var(--inf-sheet-scrim, 1);
+}
+
+.inf-sheet-overlay[data-state="closed"] {
+  animation: inf-sheet-scrim-depart var(--inf-dur-base) linear both !important;
+}
+
+@keyframes inf-sheet-scrim-depart {
+  from { opacity: var(--inf-sheet-scrim, 1); }
+  to { opacity: 0; }
+}
+
+.inf-sheet-handle {
+  transition: transform var(--inf-dur-fast) var(--inf-ease-physical), opacity var(--inf-dur-fast) linear;
+}
+
+[data-sheet-gesture="dragging"] .inf-sheet-handle {
+  transform: scaleX(1.16);
+  opacity: 0.75;
 }
 
 .inf-sheet-immersive {
@@ -243,6 +297,25 @@ html[data-ui-hz="120"] {
 
 .inf-sheet-immersive.is-scrolled {
   box-shadow: 0 -24px 80px -28px rgb(0 0 0 / 0.9);
+}
+
+/* ── Floating capsule dock ──────────────────────────────────────────────── */
+
+.inf-dock-row {
+  max-width: 100vw;
+  padding-inline: 12px;
+}
+
+.inf-dock {
+  height: 54px;
+  padding: 4px;
+  border-radius: 9999px;
+}
+
+.inf-dock-more {
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
 }
 
 /* ── Animated backgrounds ───────────────────────────────────────────────── */

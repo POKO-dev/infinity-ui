@@ -26,14 +26,14 @@ Infinity UI reads standard background/foreground/primary variables if you define
 
 ```css
 :root {
-  --background: #120c22;
-  --surface-1: #1f163b;
-  --foreground: #f4f2ff;
-  --primary: #8b6cff;
-  --primary-foreground: #0e0a19;
-  --accent: #8b6cff;
+  --background: #0e0f12;
+  --surface-1: #181a20;
+  --foreground: #f4f4f6;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --accent: #3b82f6;
   --destructive: #ef4444;
-  --muted-foreground: #a59ec6;
+  --muted-foreground: #9ca3af;
 }
 ```
 

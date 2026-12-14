@@ -15,16 +15,16 @@ export type ThemeTokens = {
 };
 
 const FALLBACK: ThemeTokens = {
-  primary: "#8b6cff",
-  accent: "#8b6cff",
-  glow: "#a78bfa",
-  background: "#120c22",
-  foreground: "#f4f2ff",
-  onPrimary: "#0e0a19",
-  onAccent: "#0e0a19",
+  primary: "#3b82f6",
+  accent: "#3b82f6",
+  glow: "#3b82f6",
+  background: "#0e0f12",
+  foreground: "#f4f4f6",
+  onPrimary: "#ffffff",
+  onAccent: "#ffffff",
 };
 
-export function parseHexRgb(hex: string, fallback: RgbTuple = [139, 108, 255]): RgbTuple {
+export function parseHexRgb(hex: string, fallback: RgbTuple = [59, 130, 246]): RgbTuple {
   let raw = String(hex ?? "").replace("#", "").trim();
   if (raw.length === 3) raw = raw.split("").map((c) => c + c).join("");
   if (raw.length !== 6 || /[^0-9a-fA-F]/.test(raw)) return fallback;
@@ -62,10 +62,10 @@ export function contrastRatio(colorA: string | RgbTuple, colorB: string | RgbTup
 }
 
 /** Pick dark or light ink targeting high WCAG readability against a hex fill. */
-export function readableOn(bgHex: string, lightInk = "#f8f9ff", darkInk = "#0f1018"): string {
+export function readableOn(bgHex: string, lightInk = "#ffffff", darkInk = "#111318"): string {
   if (!bgHex || !bgHex.startsWith("#")) return lightInk;
   const lum = relativeLuminance(bgHex);
-  return lum > 0.36 ? darkInk : lightInk;
+  return lum > 0.42 ? darkInk : lightInk;
 }
 
 function readVar(name: string): string {
@@ -91,7 +91,14 @@ export function readThemeTokens(): ThemeTokens {
 }
 
 /** Apply CSS custom property overrides onto `:root` and notify `useThemeTokens()` listeners. */
-export function applyTheme(tokens: Partial<Pick<ThemeTokens, "primary" | "accent" | "glow" | "background" | "foreground">>) {
+export function applyTheme(
+  tokens: Partial<
+    Pick<ThemeTokens, "primary" | "accent" | "glow" | "background" | "foreground"> & {
+      surface1?: string;
+      mutedForeground?: string;
+    }
+  >,
+) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   if (tokens.primary) {
@@ -105,6 +112,8 @@ export function applyTheme(tokens: Partial<Pick<ThemeTokens, "primary" | "accent
   if (tokens.glow) root.style.setProperty("--inf-glow", tokens.glow);
   if (tokens.background) root.style.setProperty("--background", tokens.background);
   if (tokens.foreground) root.style.setProperty("--foreground", tokens.foreground);
+  if (tokens.surface1) root.style.setProperty("--surface-1", tokens.surface1);
+  if (tokens.mutedForeground) root.style.setProperty("--muted-foreground", tokens.mutedForeground);
   if (typeof window !== "undefined") window.dispatchEvent(new Event(THEME_EVENT));
 }
 

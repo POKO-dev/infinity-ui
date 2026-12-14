@@ -89,12 +89,13 @@ export function ConfirmProvider() {
     >
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/55 backdrop-blur-md" />
-        <AlertDialogPrimitive.Content
-          className={cn(
-            "fixed left-1/2 top-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2",
-            "inf-surface-sheet inf-dialog-motion rounded-[24px] p-5 space-y-4",
-          )}
-        >
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+          <AlertDialogPrimitive.Content
+            className={cn(
+              "pointer-events-auto w-[min(92vw,26rem)]",
+              "inf-surface-sheet inf-dialog-motion rounded-[24px] p-5 space-y-4 border border-[var(--inf-border-strong)]",
+            )}
+          >
           <div className="space-y-1.5">
             <AlertDialogPrimitive.Title className="text-base font-semibold tracking-tight text-foreground">
               {opts.title ?? (isPrompt ? "Enter value" : "Confirm action")}
@@ -167,7 +168,8 @@ export function ConfirmProvider() {
               </button>
             </AlertDialogPrimitive.Action>
           </div>
-        </AlertDialogPrimitive.Content>
+          </AlertDialogPrimitive.Content>
+        </div>
       </AlertDialogPrimitive.Portal>
     </AlertDialogPrimitive.Root>
   );

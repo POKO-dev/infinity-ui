@@ -1,0 +1,110 @@
+/* Infinity UI staggered entrance and reveal animations. */
+
+.inf-motion-group {
+  position: relative;
+}
+
+.inf-motion-item {
+  --inf-stagger-index: 0;
+  --inf-spot-x: 50%;
+  --inf-spot-y: 50%;
+  --inf-spot-opacity: 0;
+  position: relative;
+  opacity: 0;
+}
+
+.inf-motion-group > .inf-motion-item.is-in-view {
+  animation: inf-collection-arrive var(--inf-dur-travel, 380ms) var(--inf-ease-physical, ease-out) both;
+  animation-delay: calc(min(var(--inf-stagger-index, 0), 10) * var(--inf-stagger-step, 18ms));
+}
+
+@keyframes inf-collection-arrive {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.982);
+  }
+  46% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.002);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.inf-motion-item[data-spotlight="on"] {
+  animation-delay: 0ms;
+}
+
+.inf-motion-item::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events-none: none;
+  pointer-events: none;
+  opacity: var(--inf-spot-opacity, 0);
+  transition: opacity var(--inf-dur-fast, 140ms) linear;
+  background: radial-gradient(
+    280px circle at var(--inf-spot-x, 50%) var(--inf-spot-y, 50%),
+    color-mix(in oklab, var(--foreground, #ffffff) 8%, transparent),
+    transparent 68%
+  );
+}
+
+.inf-image-reveal {
+  opacity: 0;
+}
+
+.inf-image-reveal.is-ready {
+  animation: inf-image-focus var(--inf-dur-travel, 380ms) var(--inf-ease-physical, ease-out) both;
+}
+
+@keyframes inf-image-focus {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(1.035);
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .inf-motion-item::after {
+    display: none;
+  }
+}
+
+html:root:is([data-noanim="on"], [data-perf-mode="on"], [data-ui-motion="essential"], [data-ui-tier="low"])
+  :is(.inf-motion-item, .inf-image-reveal),
+html:root:is([data-noanim="on"], [data-perf-mode="on"], [data-ui-motion="essential"], [data-ui-tier="low"])
+  :is(.inf-motion-item, .inf-image-reveal).is-in-view,
+html:root:is([data-noanim="on"], [data-perf-mode="on"], [data-ui-motion="essential"], [data-ui-tier="low"])
+  .inf-image-reveal.is-ready {
+  opacity: 1;
+  transform: none;
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inf-motion-item,
+  .inf-motion-item.is-in-view,
+  .inf-image-reveal,
+  .inf-image-reveal.is-ready {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

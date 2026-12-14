@@ -1,0 +1,368 @@
+/* ============================================================
+ * Infinity UI — core design tokens, translucent surfaces,
+ * motion choreography, segmented controls, and fallbacks.
+ * ============================================================ */
+
+:root {
+  /* Motion durations & curves (adjusted for high-refresh displays below) */
+  --inf-dur-instant: 90ms;
+  --inf-dur-fast: 180ms;
+  --inf-dur-base: 280ms;
+  --inf-dur-slow: 360ms;
+  --inf-dur-travel: 380ms;
+  --inf-stagger-step: 18ms;
+
+  --inf-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --inf-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --inf-ease-spring: cubic-bezier(0.32, 1.18, 0.56, 1);
+  --inf-ease-physical: cubic-bezier(0.16, 1, 0.3, 1);
+  --inf-press-scale: 0.972;
+
+  /* Surface material tokens */
+  --inf-clarity: 1;
+  --inf-blur-scale: 1;
+  --inf-edge-alpha: 0.14;
+  --inf-blur-card: calc(22px * var(--inf-blur-scale, 1));
+  --inf-blur-bar: calc(28px * var(--inf-blur-scale, 1));
+  --inf-blur-sheet: calc(32px * var(--inf-blur-scale, 1));
+  --inf-sat: 165%;
+
+  --inf-radius-card: calc(20px * var(--radius-scale, 1));
+  --inf-radius-control: calc(14px * var(--radius-scale, 1));
+  --inf-radius-sheet: calc(28px * var(--radius-scale, 1));
+
+  --inf-surface-1: var(--surface-1, #1e1435);
+  --inf-bg: var(--background, #120c22);
+  --inf-fg: var(--foreground, #f5f3ff);
+
+  --inf-border: color-mix(in oklab, var(--inf-fg) 9%, transparent);
+  --inf-border-strong: color-mix(in oklab, var(--inf-fg) 14%, transparent);
+  --inf-fill-card: color-mix(in oklab, var(--inf-surface-1) calc(62% + var(--inf-clarity, 1) * 14%), transparent);
+  --inf-fill-bar: color-mix(in oklab, var(--inf-surface-1) calc(54% + var(--inf-clarity, 1) * 12%), transparent);
+  --inf-fill-sheet: color-mix(in oklab, var(--inf-bg) 84%, var(--inf-surface-1) 16%);
+
+  --inf-shadow-card:
+    0 12px 30px -18px rgb(0 0 0 / 0.52),
+    inset 0 1px 0 color-mix(in oklab, var(--inf-fg) 6%, transparent);
+  --inf-shadow-float:
+    0 16px 38px -14px rgb(0 0 0 / 0.62),
+    inset 0 1px 0 color-mix(in oklab, var(--inf-fg) 10%, transparent);
+}
+
+html[data-ui-hz="90"] {
+  --inf-dur-fast: 155ms;
+  --inf-dur-base: 245ms;
+  --inf-dur-slow: 320ms;
+}
+
+html[data-ui-hz="120"] {
+  --inf-dur-fast: 140ms;
+  --inf-dur-base: 220ms;
+  --inf-dur-slow: 290ms;
+}
+
+/* ── Surfaces ───────────────────────────────────────────────────────────── */
+
+.inf-surface {
+  contain: none;
+  background: var(--inf-fill-card);
+  backdrop-filter: blur(var(--inf-blur-card)) saturate(var(--inf-sat));
+  -webkit-backdrop-filter: blur(var(--inf-blur-card)) saturate(var(--inf-sat));
+  border: 1px solid var(--inf-border);
+  box-shadow: var(--inf-shadow-card);
+  text-shadow: none;
+  backface-visibility: visible;
+}
+
+.inf-surface-bar {
+  contain: none;
+  background: var(--inf-fill-bar);
+  backdrop-filter: blur(var(--inf-blur-bar)) saturate(var(--inf-sat));
+  -webkit-backdrop-filter: blur(var(--inf-blur-bar)) saturate(var(--inf-sat));
+  border: 1px solid var(--inf-border-strong);
+  box-shadow: var(--inf-shadow-float);
+  text-shadow: none;
+  backface-visibility: visible;
+}
+
+.inf-surface-sheet {
+  contain: none;
+  background: var(--inf-fill-sheet);
+  backdrop-filter: blur(var(--inf-blur-sheet)) saturate(var(--inf-sat));
+  -webkit-backdrop-filter: blur(var(--inf-blur-sheet)) saturate(var(--inf-sat));
+  border-color: var(--inf-border-strong);
+  box-shadow: 0 -18px 48px -18px rgb(0 0 0 / 0.78);
+  text-shadow: none;
+  backface-visibility: visible;
+}
+
+/* ── Press, focus, entrances ────────────────────────────────────────────── */
+
+.inf-press {
+  transition: transform var(--inf-dur-fast) var(--inf-ease-standard);
+}
+.inf-press:active {
+  transform: scale(var(--inf-press-scale));
+}
+
+.inf-focus:focus-visible {
+  outline: 2px solid var(--primary, #8b6cff);
+  outline-offset: 2px;
+}
+
+.inf-disabled {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+@keyframes inf-enter-kf {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.inf-enter {
+  animation: inf-enter-kf var(--inf-dur-base) var(--inf-ease-standard) both;
+}
+.inf-enter-soft {
+  animation: inf-enter-kf var(--inf-dur-fast) var(--inf-ease-standard) both;
+}
+
+@keyframes inf-fade-in-kf {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.inf-fade-in {
+  animation: inf-fade-in-kf var(--inf-dur-fast) var(--inf-ease-standard) both;
+}
+
+@keyframes inf-dialog-in-kf {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.inf-dialog-motion {
+  animation: inf-dialog-in-kf var(--inf-dur-base) var(--inf-ease-physical) both;
+}
+
+.inf-progress-fill {
+  transition: transform var(--inf-dur-base) var(--inf-ease-standard);
+}
+
+@keyframes inf-skeleton-pulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.88; }
+}
+.inf-skeleton {
+  animation: inf-skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Segmented Rail ─────────────────────────────────────────────────────── */
+
+.inf-seg-inner {
+  position: relative;
+}
+
+.inf-seg-track {
+  border-radius: 9999px !important;
+  user-select: none;
+  -webkit-touch-callout: none;
+  contain: none;
+  transition: transform var(--inf-dur-base) var(--inf-ease-spring);
+}
+
+.inf-seg-scrubbing {
+  transform: scale(1.03);
+}
+
+.inf-seg-track button {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: transparent;
+  box-shadow: none;
+}
+
+.inf-seg-track button[aria-selected="false"] {
+  color: color-mix(in oklab, var(--inf-fg) 82%, transparent);
+}
+
+.inf-seg-lens {
+  border-radius: 9999px !important;
+  background: var(--primary, #8b6cff);
+  box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--primary, #8b6cff) 55%, transparent);
+  backdrop-filter: none;
+}
+
+.inf-seg-option,
+.inf-seg-pill-active {
+  border-radius: 9999px;
+}
+
+.inf-seg-pill-active {
+  background: color-mix(in oklab, var(--inf-fg) 12%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--inf-fg) 10%, transparent);
+}
+
+/* ── Sheets & swipe gestures ────────────────────────────────────────────── */
+
+.inf-sheet-motion {
+  --inf-sheet-offset: 0px;
+  transform: translate3d(0, var(--inf-sheet-offset, 0px), 0);
+  transition: transform var(--inf-dur-slow) var(--inf-ease-physical);
+}
+
+.inf-sheet-motion[data-sheet-gesture="dragging"],
+.inf-sheet-motion[data-sheet-gesture="settling"] {
+  transition: none;
+}
+
+.inf-sheet-overlay {
+  opacity: var(--inf-sheet-scrim, 1);
+  transition: opacity var(--inf-dur-base) var(--inf-ease-standard);
+}
+
+.inf-sheet-overlay[data-sheet-tracking] {
+  transition: none;
+}
+
+.inf-sheet-immersive {
+  animation-duration: var(--inf-dur-slow);
+  box-shadow: 0 -24px 70px -30px rgb(0 0 0 / 0.85);
+}
+
+.inf-sheet-immersive.is-scrolled {
+  box-shadow: 0 -24px 80px -28px rgb(0 0 0 / 0.9);
+}
+
+/* ── Animated backgrounds ───────────────────────────────────────────────── */
+
+@keyframes inf-bg-shift-kf {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes inf-bg-aurora-kf {
+  0% { transform: translate3d(-10%, -8%, 0) rotate(0deg); }
+  50% { transform: translate3d(10%, 6%, 0) rotate(180deg); }
+  100% { transform: translate3d(-10%, -8%, 0) rotate(360deg); }
+}
+
+@keyframes inf-bg-pulse-kf {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes inf-bg-shimmer-kf {
+  0% { transform: translate3d(-135%, 0, 0) skewX(-20deg); }
+  100% { transform: translate3d(235%, 0, 0) skewX(-20deg); }
+}
+
+.anim-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: paint;
+}
+
+.anim-bg > .anim-bg-layer {
+  position: absolute;
+  inset: -20%;
+  will-change: transform, background-position;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.anim-bg-shift > .anim-bg-layer {
+  background-size: 300% 300%;
+  animation: inf-bg-shift-kf var(--anim-dur, 12s) ease-in-out infinite;
+}
+
+.anim-bg-aurora > .anim-bg-layer {
+  filter: blur(18px) saturate(1.1);
+  animation: inf-bg-aurora-kf var(--anim-dur, 16s) linear infinite;
+}
+
+.anim-bg-pulse > .anim-bg-layer {
+  animation: inf-bg-pulse-kf var(--anim-dur, 6s) ease-in-out infinite;
+}
+
+.anim-bg-shimmer > .anim-bg-layer {
+  inset: 0;
+}
+
+.anim-bg-shimmer > .anim-bg-layer::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  animation: inf-bg-shimmer-kf var(--anim-dur, 4.5s) linear infinite;
+}
+
+/* Pause decorative infinite loops when the document tab is hidden. */
+html[data-ui-idle="on"] :is(.anim-bg > .anim-bg-layer, .anim-bg-shimmer > .anim-bg-layer::after) {
+  animation-play-state: paused !important;
+}
+
+/* ── Performance Mode & Reduced Transparency Fallbacks ──────────────────── */
+
+html:root:is([data-noblur="on"], [data-perf-mode="on"]) :is(.inf-surface, .inf-surface-bar) {
+  background: color-mix(in oklab, var(--inf-bg) 82%, var(--inf-surface-1) 18%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:root:is([data-noblur="on"], [data-perf-mode="on"]) .inf-surface-sheet {
+  background: color-mix(in oklab, var(--inf-bg) 86%, var(--inf-surface-1) 14%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:root:is([data-noblur="on"], [data-perf-mode="on"]) .inf-seg-track {
+  background: color-mix(in oklab, var(--inf-bg) 80%, var(--inf-surface-1) 20%) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:root[data-perf-mode="on"] :is(.anim-bg > .anim-bg-layer, .anim-bg-shimmer > .anim-bg-layer::after) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :is(.inf-surface, .inf-surface-bar, .inf-surface-sheet, .inf-seg-track) {
+    background: color-mix(in oklab, var(--inf-bg) 84%, var(--inf-surface-1) 16%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inf-press,
+  .inf-seg-lens,
+  .inf-progress-fill,
+  .inf-sheet-motion {
+    transition: none !important;
+  }
+  :is(.inf-enter, .inf-enter-soft, .inf-fade-in, .inf-dialog-motion, .inf-skeleton, .anim-bg > .anim-bg-layer, .anim-bg-shimmer > .anim-bg-layer::after) {
+    animation: none !important;
+  }
+}

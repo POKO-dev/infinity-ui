@@ -44,6 +44,27 @@ Bottom/modal drawer built on `@radix-ui/react-dialog` with drag-to-dismiss, safe
 />
 ```
 
+## `FloatingDock`
+
+Floating bottom capsule navigation with sliding indicator puck, touch scrubbing across tabs, scroll-reactive compaction (`useScrollChrome`), and an optional detached circular action button:
+
+```tsx
+const compact = useScrollChrome();
+
+<FloatingDock
+  value={tab}
+  onChange={setTab}
+  items={[
+    { id: "discover", label: "Discover", icon: Compass },
+    { id: "library", label: "Library", icon: Bookmark },
+    { id: "inbox", label: "Inbox", icon: Bell, badge: 3 },
+  ]}
+  moreIcon={Menu}
+  moreLabel="Quick settings"
+  onMoreClick={() => setMenuOpen(true)}
+/>
+```
+
 ## `ConfirmProvider` / `uiConfirm` / `uiPrompt`
 
 Mount `<ConfirmProvider />` once near the root, then call `await uiConfirm({ title, description, destructive: true })` or `await uiPrompt(...)` imperatively anywhere.

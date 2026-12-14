@@ -22,6 +22,7 @@ import "infinity-ui/styles.css";
 | `SurfaceButton` | Tactile button in `surface` or `accent` tone, `pill` or `card` geometry |
 | `Sheet` | Swipe-to-dismiss modal sheet with native scroll handoff, back button, and `immersive` mode |
 | `SegmentedRail` | Sliding-lens tabs with long-press touch scrubbing and active-only background effects |
+| `FloatingDock` | Scroll-compacting pill bottom navigation bar with finger scrubbing and optional action pill |
 | `ScrollRail` | Horizontal rail with elastic boundary resistance and scroll dots |
 | `RangeSlider` | Continuous + committed range slider built on Radix Slider |
 | `AnimatedBg` | Composited gradient/sheen background layers (`shift`, `aurora`, `pulse`, `shimmer`) |

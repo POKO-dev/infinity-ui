@@ -202,3 +202,37 @@ export function useElasticScroll(ref: RefObject<HTMLElement | null>): void {
     };
   }, [ref]);
 }
+
+/** Scroll the primary visible container (open sheet or document) from overlay vertical drags. */
+export function scrollVisibleSurfaceBy(dy: number, source?: HTMLElement | null): void {
+  if (!dy || typeof document === "undefined" || typeof window === "undefined") return;
+  let best: HTMLElement | null = null;
+  let bestScore = 0;
+  const candidates = document.querySelectorAll<HTMLElement>(
+    "[data-page-scroller], .overflow-y-auto, .overflow-y-scroll, .overflow-auto",
+  );
+  for (const candidate of candidates) {
+    if (source && candidate.contains(source)) continue;
+    if (candidate.offsetParent === null || candidate.scrollHeight <= candidate.clientHeight + 2) continue;
+    const rect = candidate.getBoundingClientRect();
+    if (rect.height < 80 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
+    const area = rect.width * Math.min(rect.height, window.innerHeight);
+    const score = candidate.closest("[data-infinity-sheet], [role='dialog']") ? area * 10 : area;
+    if (score > bestScore) {
+      bestScore = score;
+      best = candidate;
+    }
+  }
+  if (best) {
+    const before = best.scrollTop;
+    best.scrollTop = before + dy;
+    if (best.scrollTop !== before) return;
+  }
+  const doc = document.scrollingElement as HTMLElement | null;
+  if (doc) {
+    const before = doc.scrollTop;
+    doc.scrollTop = before + dy;
+    if (doc.scrollTop !== before) return;
+  }
+  window.scrollBy(0, dy);
+}

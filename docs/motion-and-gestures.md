@@ -35,3 +35,4 @@ Staggered items animate transform and opacity only so nested translucent surface
 - **`useSwipeDismiss`**: 4-way axis-locked flick dismissal for toast cards, banners, or swipeable rows.
 - **`useElasticScroll` / `installElasticRails`**: Applies damped overscroll resistance at horizontal or vertical rail bounds. Elements inside `[data-native-scroll]` bypass rubber-banding so dense feeds keep native browser scroll inertia.
 - **`useChromeFit`**: Uses a single `ResizeObserver` to compute header density (`roomy`, `tight`, `compact`) when viewport width shrinks, hiding low-priority labels before text truncates mid-word.
+- **`useScrollChrome` / `useScrollChromeLock`**: Drives floating header/dock scroll compaction via scoped `--inf-chrome-t` CSS progress and `data-chrome="compact" | "full"` with hysteresis, eliminating per-frame document relayouts.

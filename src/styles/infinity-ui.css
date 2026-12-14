@@ -11,6 +11,9 @@
   --inf-dur-slow: 360ms;
   --inf-dur-travel: 380ms;
   --inf-stagger-step: 18ms;
+  --inf-chrome-q: 0;
+  --inf-chrome-dur: 340ms;
+  --inf-chrome-ease: cubic-bezier(0.32, 0.72, 0, 1);
 
   --inf-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --inf-ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -301,21 +304,81 @@ html[data-ui-hz="120"] {
 
 /* ── Floating capsule dock ──────────────────────────────────────────────── */
 
+:root[data-chrome="compact"] {
+  --inf-chrome-q: 1;
+}
+
 .inf-dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   max-width: 100vw;
   padding-inline: 12px;
 }
 
 .inf-dock {
-  height: 54px;
+  flex: 0 1 auto;
+  width: min(22.5rem, calc(100vw - 84px - 7rem * var(--inf-chrome-q, 0)));
+  height: calc(56px - 10px * var(--inf-chrome-q, 0));
   padding: 4px;
   border-radius: 9999px;
+  transition:
+    width var(--inf-chrome-dur) var(--inf-chrome-ease),
+    height var(--inf-chrome-dur) var(--inf-chrome-ease);
+}
+
+:root[data-chrome="compact"] .inf-dock {
+  width: min(14.75rem, calc(100vw - 74px));
 }
 
 .inf-dock-more {
-  width: 54px;
-  height: 54px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: calc(56px - 10px * var(--inf-chrome-q, 0));
+  height: calc(56px - 10px * var(--inf-chrome-q, 0));
   border-radius: 9999px;
+  transition:
+    width var(--inf-chrome-dur) var(--inf-chrome-ease),
+    height var(--inf-chrome-dur) var(--inf-chrome-ease);
+}
+
+.inf-dock-lens {
+  transition:
+    transform var(--inf-dur-base) var(--inf-ease-spring),
+    opacity var(--inf-dur-fast) linear;
+}
+
+.inf-dock-puck {
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary, #3b82f6) 17%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary, #3b82f6) 26%, transparent);
+  box-shadow: 0 6px 18px -10px color-mix(in oklab, var(--primary, #3b82f6) 55%, transparent);
+}
+
+.inf-dock-icon {
+  width: calc(20px - 2px * var(--inf-chrome-q, 0));
+  height: calc(20px - 2px * var(--inf-chrome-q, 0));
+  transform: translate3d(0, calc(6px * var(--inf-chrome-t, 0)), 0);
+  transition:
+    width var(--inf-chrome-dur) var(--inf-chrome-ease),
+    height var(--inf-chrome-dur) var(--inf-chrome-ease);
+}
+
+.inf-dock-more .inf-dock-icon {
+  transform: none;
+}
+
+.inf-dock-label {
+  opacity: clamp(0, calc(1 - var(--inf-chrome-t, 0) * 2.4), 1);
+  transform: translateY(calc(7px * var(--inf-chrome-t, 0))) scale(calc(1 - 0.16 * var(--inf-chrome-t, 0)));
+  transform-origin: top center;
+  pointer-events: none;
+}
+
+:root[data-chrome="compact"] .inf-dock-label {
+  visibility: hidden;
 }
 
 /* ── Animated backgrounds ───────────────────────────────────────────────── */
@@ -429,8 +492,12 @@ html:root[data-perf-mode="on"] :is(.anim-bg > .anim-bg-layer, .anim-bg-shimmer >
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --inf-chrome-dur: 1ms;
+  }
   .inf-press,
   .inf-seg-lens,
+  .inf-dock-lens,
   .inf-progress-fill,
   .inf-sheet-motion {
     transition: none !important;

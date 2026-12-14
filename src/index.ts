@@ -20,11 +20,13 @@ export * from "./gestures/elastic-scroll";
 export * from "./gestures/chrome-fit";
 export * from "./gestures/swipe-dismiss";
 export * from "./gestures/sheet-gesture";
+export * from "./gestures/scroll-chrome";
 export * from "./gestures/runtime";
 
 export * from "./components/Surface";
 export * from "./components/SurfaceButton";
 export * from "./components/Sheet";
+export * from "./components/FloatingDock";
 export * from "./components/RangeSlider";
 export * from "./components/SegmentedRail";
 export * from "./components/AnimatedBg";
